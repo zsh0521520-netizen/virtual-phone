@@ -48,6 +48,17 @@
   --font-size-2xl: 24px; --font-size-3xl: 30px;
 }
 /* 强制手机全屏无边框显示 */
+:root {
+  --phone-screen-width: 100vw !important;
+  --phone-screen-height: 100dvh !important;
+  --phone-case-padding: 0px !important;
+  --phone-case-border-size: 0px !important;
+  --phone-frame-size: 0px !important;
+  --phone-screen-radius: 0px !important;
+  --phone-frame-radius: 0px !important;
+  --phone-case-radius: 0px !important;
+}
+
 html, body, .app-root {
   margin: 0 !important;
   padding: 0 !important;
@@ -69,8 +80,25 @@ html, body, .app-root {
   padding: 0 !important;
   border: none !important;
   border-radius: 0 !important;
+  background: transparent !important;
   box-shadow: none !important;
   transform: none !important;
+}
+
+.phone-shell {
+  padding: 12px !important;
+  background: #ffffff !important;
+}
+
+.phone-shell.app-open-shell {
+  padding: 0 !important;
+}
+
+.phone-case::before,
+.phone-case::after,
+.phone-frame::before,
+.phone-frame::after {
+  display: none !important;
 }
 
 a[href*="netlify.com"],
