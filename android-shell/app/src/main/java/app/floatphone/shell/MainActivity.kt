@@ -103,6 +103,8 @@ class MainActivity : AppCompatActivity() {
         setContentView(webView)
 
         webView.settings.apply {
+            useWideViewPort = true
+loadWithOverviewMode = true
             javaScriptEnabled = true
             domStorageEnabled = true
             databaseEnabled = true
