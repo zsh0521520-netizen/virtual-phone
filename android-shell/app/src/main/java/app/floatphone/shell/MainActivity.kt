@@ -173,9 +173,54 @@ class MainActivity : AppCompatActivity() {
             }
         })
 
+                val backScript = """
+            (function() {
+              if (typeof window.__handleAndroidBack === 'function') {
+                var r = window.__handleAndroidBack();
+                if (r === 'handled' || r === true) return 'handled';
+              }
+              var els = Array.prototype.slice.call(
+                document.querySelectorAll('button, [role="button"], a')
+              );
+              var matches = els.filter(function(el) {
+                var rect = el.getBoundingClientRect();
+                if (rect.width < 8 || rect.height < 8) return false;
+                if (rect.top < 0 || rect.top > 160 || rect.left < 0 || rect.left > 160) return false;
+                var style = window.getComputedStyle(el);
+                if (style.display === 'none' || style.visibility === 'hidden' || parseFloat(style.opacity) === 0) return false;
+
+                var label = (
+                  (el.getAttribute('aria-label') || '') + ' ' +
+                  (el.getAttribute('title') || '') + ' ' +
+                  (el.textContent || '')
+                ).trim();
+                var cls = typeof el.className === 'string' ? el.className : '';
+                var hasBackIcon = !!el.querySelector(
+                  '[class*="chevron-left"], [class*="arrow-left"], [class*="back"]'
+                );
+                var isBack = /返回|back|‹|←/i.test(label) || label === '<' || /back/i.test(cls) || hasBackIcon;
+                if (!isBack) return false;
+
+                var cx = rect.left + rect.width / 2;
+                var cy = rect.top + rect.height / 2;
+                var topEl = document.elementFromPoint(cx, cy);
+                return !!(topEl && (el === topEl || el.contains(topEl) || topEl.contains(el)));
+              });
+
+              if (matches.length > 0) {
+                matches[matches.length - 1].click();
+                return 'handled';
+              }
+              return 'unhandled';
+            })();
+        """.trimIndent()
+
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                if (webView.canGoBack()) webView.goBack() else moveTaskToBack(true)
+                webView.evaluateJavascript(backScript) { result ->
+                    if (result == "\"handled\"") return@evaluateJavascript
+                    if (webView.canGoBack()) webView.goBack() else moveTaskToBack(true)
+                }
             }
         })
 
