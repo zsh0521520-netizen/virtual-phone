@@ -118,6 +118,32 @@ loadWithOverviewMode = true
         webView.addJavascriptInterface(ShellBridge(), "AndroidShell")
 
         webView.webViewClient = object : WebViewClient() {
+            webView.webViewClient = object : WebViewClient() {
+            override fun onPageFinished(view: WebView, url: String?) {
+                super.onPageFinished(view, url)
+                val fullScreenJs = """
+                    (function() {
+                      var id = '__apk_fullscreen_css';
+                      var style = document.getElementById(id);
+                      if (!style) {
+                        style = document.createElement('style');
+                        style.id = id;
+                        document.head.appendChild(style);
+                      }
+                      style.textContent =
+                        ':root { --phone-screen-width: 100vw !important; --phone-screen-height: 100dvh !important; --phone-case-padding: 0px !important; --phone-case-border-size: 0px !important; --phone-frame-size: 0px !important; --phone-screen-radius: 0px !important; --phone-frame-radius: 0px !important; --phone-case-radius: 0px !important; }' +
+                        'html, body, .app-root { margin: 0 !important; padding: 0 !important; width: 100vw !important; height: 100dvh !important; overflow: hidden !important; }' +
+                        '.phone-shell-wrap, .phone-case, .phone-frame, .phone-shell { width: 100vw !important; max-width: 100vw !important; min-width: 0 !important; height: 100dvh !important; max-height: 100dvh !important; margin: 0 !important; padding: 0 !important; border: none !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; transform: none !important; }' +
+                        '.phone-shell { padding: 12px !important; }' +
+                        '.phone-shell.app-open-shell { padding: 0 !important; }' +
+                        '.phone-case::before, .phone-case::after, .phone-frame::before, .phone-frame::after { display: none !important; }';
+                      var wrap = document.querySelector('.phone-shell-wrap');
+                      if (wrap) wrap.setAttribute('data-hide-case', '1');
+                    })();
+                """.trimIndent()
+                view.evaluateJavascript(fullScreenJs, null)
+            }
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 val url = request.url
                 val scheme = url.scheme ?: return false
